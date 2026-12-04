@@ -1,0 +1,42 @@
+=> 0x8000b8 <sys_getpid+28>:	ecall
+pc             0x8000b8	0x8000b8 <sys_getpid+28>
+a0             0x12	18
+a1             0x0	0
+a2             0x0	0
+a3             0x0	0
+a4             0x0	0
+a5             0x0	0
+sp             0x7fffffa0	0x7fffffa0
+Hardware assisted breakpoint 2 at 0xffffffffc0205822: file kern/syscall/syscall.c, line 40.
+Continuing.
+
+Temporary breakpoint 2, syscall () at kern/syscall/syscall.c:40
+40	    struct trapframe *tf = current->tf;
+$1 = 2
+$2 = 0x8
+$3 = 0x8000bc
+$4 = 0x8000000000046020
+$5 = 18
+Hardware assisted breakpoint 3 at 0xffffffffc0200dea: file kern/trap/trapentry.S, line 145.
+Continuing.
+
+Temporary breakpoint 3, __trapret () at kern/trap/trapentry.S:145
+145	    sret
+=> 0xffffffffc0200dea <__trapret+106>:	sret
+pc             0xffffffffc0200dea	0xffffffffc0200dea <__trapret+106>
+a0             0x2	2
+sp             0x7fffffa0	0x7fffffa0
+$6 = 0x8000bc
+$7 = 0x8000000000046020
+Hardware assisted breakpoint 4 at 0x8000bc: file user/libs/syscall.c, line 11.
+Continuing.
+
+Temporary breakpoint 4, 0x00000000008000bc in syscall (arg4=0, arg3=0, arg2=0, arg1=0, arg0=0, num=0) at user/libs/syscall.c:11
+11	    asm volatile (
+=> 0x8000bc <sys_getpid+32>:	sd	a0,56(sp)
+pc             0x8000bc	0x8000bc <sys_getpid+32>
+a0             0x2	2
+sp             0x7fffffa0	0x7fffffa0
+Detaching from program: /home/houyue/system-software-lab5/lab5/bin/kernel, process 1
+Ending remote debugging.
+[Inferior 1 (process 1) detached]

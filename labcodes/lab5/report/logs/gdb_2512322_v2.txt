@@ -1,0 +1,373 @@
+终端1：
+lucky@LAPTOP-Q1N76Q2Q:~/lab5/code$ sha256sum kern/trap/trapentry.S kern/syscall/syscall.c
+a505968d9df978ac6af70075838fab4bad296a231da4a4380f6139495c6bc7fa  kern/trap/trapentry.S
+d2db7593ccb2467114ae61064e1ec77087734571cf9860b23a52f5449faf1b7e  kern/syscall/syscall.c
+
+lucky@LAPTOP-Q1N76Q2Q:~/lab5/code$ riscv64-unknown-elf-gcc --version
+riscv64-unknown-elf-gcc () 10.2.0
+Copyright (C) 2020 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+lucky@LAPTOP-Q1N76Q2Q:~/lab5/code$ make debug
+
+OpenSBI v0.4 (Jul  2 2019 11:53:53)
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+Platform Name          : QEMU Virt Machine
+Platform HART Features : RV64ACDFIMSU
+Platform Max HARTs     : 8
+Current Hart           : 0
+Firmware Base          : 0x80000000
+Firmware Size          : 112 KB
+Runtime SBI Version    : 0.1
+
+PMP0: 0x0000000080000000-0x000000008001ffff (A)
+PMP1: 0x0000000000000000-0xffffffffffffffff (A,R,W,X)
+DTB Init
+HartID: 0
+DTB Address: 0x82200000
+Physical Memory from DTB:
+  Base: 0x0000000080000000
+  Size: 0x0000000008000000 (128 MB)
+  End:  0x0000000087ffffff
+DTB init completed
+(THU.CST) os is loading ...
+
+Special kernel symbols:
+  entry  0xc020004e (virtual)
+  etext  0xc0205c7a (virtual)
+  edata  0xc02ad230 (virtual)
+  end    0xc02b16dc (virtual)
+Kernel executable memory footprint: 710KB
+memory management: default_pmm_manager
+physical memory map:
+  memory: 0x0000000008000000, [0x0000000080000000, 0x0000000087ffffff].
+check_alloc_page() succeeded!
+check_pgdir() succeeded!
+check_boot_pgdir() succeeded!
+use SLOB allocator
+kmalloc_init() succeeded!
+check_vma_struct() succeeded!
+check_vmm() succeeded.
+++ setup timer interrupts
+kernel_execve: pid = 2, name = "hello".
+Hello world!!.
+I am process 2.
+hello pass.
+all user-mode processes have quit.
+init check memory pass.
+Welcome to the kernel debug monitor!!
+Type 'help' for a list of commands.
+K> 100 ticks
+100 ticks
+
+
+
+
+
+
+
+终端2：
+lucky@LAPTOP-Q1N76Q2Q:~/lab5/code$ make gdb
+tools/gdb-riscv-wrapper \
+    -ex 'file bin/kernel' \
+    -ex 'set arch riscv:rv64' \
+    -ex 'set remotetimeout unlimited' \
+    -ex 'target remote localhost:1234'
+GNU gdb (Ubuntu 12.1-0ubuntu1~22.04.2) 12.1
+Copyright (C) 2022 Free Software Foundation, Inc.
+License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>
+This is free software: you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.
+Type "show copying" and "show warranty" for details.
+This GDB was configured as "x86_64-linux-gnu".
+Type "show configuration" for configuration details.
+For bug reporting instructions, please see:
+<https://www.gnu.org/software/gdb/bugs/>.
+Find the GDB manual and other documentation resources online at:
+    <http://www.gnu.org/software/gdb/documentation/>.
+
+For help, type "help".
+Type "apropos word" to search for commands related to "word"...
+Reading symbols from bin/kernel...
+The target architecture is set to "riscv:rv64".
+Load new symbol table from "bin/kernel"? (y or n) y
+Reading symbols from bin/kernel...
+The target architecture is set to "riscv:rv64".
+Remote debugging using localhost:1234
+0x0000000000001000 in ?? ()
+(gdb) set remotetimeout unlimited
+(gdb) add-symbol-file obj/__user_hello.out
+add symbol table from file "obj/__user_hello.out"
+(y or n) y
+Reading symbols from obj/__user_hello.out...
+(gdb) b *0x8000b6
+Breakpoint 1 at 0x8000b6: file user/libs/syscall.c, line 11.
+(gdb) c
+Continuing.
+
+Breakpoint 1, 0x00000000008000b6 in syscall (arg4=0, arg3=0, arg2=0, arg1=0, arg0=0, num=18) at user/libs/syscall.c:11
+11          asm volatile (
+(gdb) x/5i $pc
+=> 0x8000b6 <sys_getpid+24>:    ld      a4,40(sp)
+   0x8000b8 <sys_getpid+26>:    ld      a5,48(sp)
+   0x8000ba <sys_getpid+28>:    ecall
+   0x8000be <sys_getpid+32>:    sd      a0,56(sp)
+   0x8000c0 <sys_getpid+34>:    lw      a0,56(sp)
+(gdb) si
+0x00000000008000b8      11          asm volatile (
+(gdb) si
+0x00000000008000ba      11          asm volatile (
+(gdb) p/x $pc
+$1 = 0x8000ba
+(gdb) p/x $a0
+$2 = 0x12
+(gdb) b *0x8000be
+Breakpoint 2 at 0x8000be: file user/libs/syscall.c, line 11.
+(gdb) b syscall
+Breakpoint 3 at 0x800086: syscall. (4 locations)
+(gdb) b kern/trap/trapentry.S:145
+Breakpoint 4 at 0xffffffffc0200e3a: file kern/trap/trapentry.S, line 145.
+(gdb) si
+
+Breakpoint 3, syscall () at kern/syscall/syscall.c:40
+40          struct trapframe *tf = current->tf;
+(gdb) p current->pid
+$3 = 2
+(gdb) p current->tf->cause
+$4 = 8
+(gdb) p current->tf->epc
+$5 = 8388798
+(gdb) p current->tf->gpr.a0
+$6 = 18
+(gdb) finish
+Run till exit from #0  syscall () at kern/syscall/syscall.c:40
+trap (tf=<optimized out>) at kern/trap/trap.c:201
+201             current->tf = otf;
+(gdb) c
+Continuing.
+
+Breakpoint 4, __trapret () at kern/trap/trapentry.S:145
+145         sret
+(gdb) p/x $sepc
+$7 = 0x8000be
+(gdb) p/x $sstatus
+$8 = 0x8000000000046020
+(gdb) p/d $a0
+$9 = 2
+(gdb) si
+
+Breakpoint 2, 0x00000000008000be in syscall (arg4=0, arg3=0, arg2=0, arg1=0, arg0=0, num=0) at user/libs/syscall.c:11
+11          asm volatile (
+(gdb) x/3i $pc
+=> 0x8000be <sys_getpid+32>:    sd      a0,56(sp)
+   0x8000c0 <sys_getpid+34>:    lw      a0,56(sp)
+   0x8000c2 <sys_getpid+36>:    addi    sp,sp,64
+(gdb) p/x $pc
+$10 = 0x8000be
+(gdb) p/d $a0
+$11 = 2
+(gdb) delete
+Delete all breakpoints? (y or n) y
+(gdb) c
+Continuing.
+
+
+
+
+
+
+
+终端3：
+lucky@LAPTOP-Q1N76Q2Q:~/lab5/code$ ps aux | grep qemu-system-riscv64
+lucky        466  0.1  0.3 339724 28016 pts/0    Sl+  08:53   0:00 /home/lucky/qemu-4.1.1/riscv64-softmmu/qemu-system-riscv64 -machine virt -nographic -bios default -device loader,file=bin/ucore.img,addr=0x80200000 -s -S
+lucky        546  0.0  0.0   4032  2304 pts/3    S+   08:56   0:00 grep --color=auto qemu-system-riscv64
+lucky@LAPTOP-Q1N76Q2Q:~/lab5/code$ sudo gdb
+[sudo] password for lucky:
+GNU gdb (Ubuntu 12.1-0ubuntu1~22.04.2) 12.1
+Copyright (C) 2022 Free Software Foundation, Inc.
+License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>
+This is free software: you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.
+Type "show copying" and "show warranty" for details.
+This GDB was configured as "x86_64-linux-gnu".
+Type "show configuration" for configuration details.
+For bug reporting instructions, please see:
+<https://www.gnu.org/software/gdb/bugs/>.
+Find the GDB manual and other documentation resources online at:
+    <http://www.gnu.org/software/gdb/documentation/>.
+
+For help, type "help".
+Type "apropos word" to search for commands related to "word".
+(gdb) file /home/lucky/qemu-4.1.1/riscv64-softmmu/qemu-system-riscv64
+Reading symbols from /home/lucky/qemu-4.1.1/riscv64-softmmu/qemu-system-riscv64...
+(gdb) handle SIGPIPE nostop noprint
+Signal        Stop      Print   Pass to program Description
+SIGPIPE       No        No      Yes             Broken pipe
+(gdb) attach 466
+Attaching to program: /home/lucky/qemu-4.1.1/riscv64-softmmu/qemu-system-riscv64, process 466
+[New LWP 467]
+[New LWP 468]
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+0x00007b4727918e1e in __ppoll (fds=0x593017c3bbf0, nfds=6, timeout=<optimized out>, sigmask=0x0) at ../sysdeps/unix/sysv/linux/ppoll.c:42
+42      ../sysdeps/unix/sysv/linux/ppoll.c: No such file or directory.
+(gdb) break riscv_cpu_do_interrupt
+Breakpoint 1 at 0x592ff8f17798: file /home/lucky/qemu-4.1.1/target/riscv/cpu_helper.c, line 507.
+(gdb) c
+Continuing.
+[Switching to Thread 0x7b4724ffe640 (LWP 468)]
+
+Thread 3 "qemu-system-ris" hit Breakpoint 1, riscv_cpu_do_interrupt (cs=0x593017bef890) at /home/lucky/qemu-4.1.1/target/riscv/cpu_helper.c:507
+507         RISCVCPU *cpu = RISCV_CPU(cs);
+(gdb) n
+508         CPURISCVState *env = &cpu->env;
+(gdb) n
+513         bool async = !!(cs->exception_index & RISCV_EXCP_INT_FLAG);
+(gdb) n
+514         target_ulong cause = cs->exception_index & RISCV_EXCP_INT_MASK;
+(gdb) n
+515         target_ulong deleg = async ? env->mideleg : env->medeleg;
+(gdb) n
+516         target_ulong tval = 0;
+(gdb) n
+525         if (!async) {
+(gdb) n
+527             switch (cause) {
+(gdb) n
+540                 break;
+(gdb) n
+543             if (cause == RISCV_EXCP_U_ECALL) {
+(gdb) n
+544                 assert(env->priv <= 3);
+(gdb) n
+545                 cause = ecall_cause_map[env->priv];
+(gdb) n
+549         trace_riscv_trap(env->mhartid, async, cause, env->pc, tval, cause < 16 ?
+(gdb) n
+550             (async ? riscv_intr_names : riscv_excp_names)[cause] : "(unknown)");
+(gdb) n
+549         trace_riscv_trap(env->mhartid, async, cause, env->pc, tval, cause < 16 ?
+(gdb) n
+552         if (env->priv <= PRV_S &&
+(gdb) n
+553                 cause < TARGET_LONG_BITS && ((deleg >> cause) & 1)) {
+(gdb) n
+555             target_ulong s = env->mstatus;
+(gdb) n
+556             s = set_field(s, MSTATUS_SPIE, env->priv_ver >= PRIV_VERSION_1_10_0 ?
+(gdb) n
+558             s = set_field(s, MSTATUS_SPP, env->priv);
+(gdb) n
+559             s = set_field(s, MSTATUS_SIE, 0);
+(gdb) n
+560             env->mstatus = s;
+(gdb) n
+561             env->scause = cause | ((target_ulong)async << (TARGET_LONG_BITS - 1));
+(gdb) n
+562             env->sepc = env->pc;
+(gdb) n
+563             env->sbadaddr = tval;
+(gdb) n
+564             env->pc = (env->stvec >> 2 << 2) +
+(gdb) n
+565                 ((async && (env->stvec & 3) == 1) ? cause * 4 : 0);
+(gdb) n
+564             env->pc = (env->stvec >> 2 << 2) +
+(gdb) n
+566             riscv_cpu_set_mode(env, PRV_S);
+(gdb) n
+553                 cause < TARGET_LONG_BITS && ((deleg >> cause) & 1)) {
+(gdb) p/x env->priv
+$1 = 0x1
+(gdb) delete
+Delete all breakpoints? (y or n) y
+(gdb) c
+Continuing.
+^C
+Thread 1 "qemu-system-ris" received signal SIGINT, Interrupt.
+[Switching to Thread 0x7b4727b41f40 (LWP 466)]
+0x00007b4727918e1e in __ppoll (fds=0x593017c3bbf0, nfds=6, timeout=<optimized out>, sigmask=0x0) at ../sysdeps/unix/sysv/linux/ppoll.c:42
+42      ../sysdeps/unix/sysv/linux/ppoll.c: No such file or directory.
+(gdb) break helper_sret
+Breakpoint 2 at 0x592ff8f15d64: file /home/lucky/qemu-4.1.1/target/riscv/op_helper.c, line 76.
+(gdb) c
+Continuing.
+[Switching to Thread 0x7b4724ffe640 (LWP 468)]
+
+Thread 3 "qemu-system-ris" hit Breakpoint 2, helper_sret (env=0x593017bf82a0, cpu_pc_deb=18446744072637910586) at /home/lucky/qemu-4.1.1/target/riscv/op_helper.c:76
+76          if (!(env->priv >= PRV_S)) {
+(gdb) bt
+#0  helper_sret (env=0x593017bf82a0, cpu_pc_deb=18446744072637910586)
+    at /home/lucky/qemu-4.1.1/target/riscv/op_helper.c:76
+#1  0x00007b4724fff122 in code_gen_buffer ()
+#2  0x0000592ff8e8255b in cpu_tb_exec (cpu=0x593017bef890,
+    itb=0x7b4724fff040 <code_gen_buffer+19>)
+    at /home/lucky/qemu-4.1.1/accel/tcg/cpu-exec.c:173
+#3  0x0000592ff8e833a1 in cpu_loop_exec_tb (cpu=0x593017bef890,
+    tb=0x7b4724fff040 <code_gen_buffer+19>, last_tb=0x7b4724ffd918,
+    tb_exit=0x7b4724ffd910)
+    at /home/lucky/qemu-4.1.1/accel/tcg/cpu-exec.c:621
+#4  0x0000592ff8e836d6 in cpu_exec (cpu=0x593017bef890)
+    at /home/lucky/qemu-4.1.1/accel/tcg/cpu-exec.c:732
+#5  0x0000592ff8e35d36 in tcg_cpu_exec (cpu=0x593017bef890)
+    at /home/lucky/qemu-4.1.1/cpus.c:1435
+#6  0x0000592ff8e365ef in qemu_tcg_cpu_thread_fn (arg=0x593017bef890)
+    at /home/lucky/qemu-4.1.1/cpus.c:1743
+#7  0x0000592ff92b8606 in qemu_thread_start (args=0x593017c05f30)
+    at util/qemu-thread-posix.c:502
+#8  0x00007b4727894a83 in start_thread (arg=<optimized out>)
+    at ./nptl/pthread_create.c:442
+#9  0x00007b47279268e0 in clone3 ()
+    at ../sysdeps/unix/sysv/linux/x86_64/clone3.S:81
+(gdb) p/x env->sepc
+$2 = 0x8000be
+(gdb) p/x env->priv
+$3 = 0x1
+(gdb) n
+80          target_ulong retpc = env->sepc;
+(gdb) n
+81          if (!riscv_has_ext(env, RVC) && (retpc & 0x3)) {
+(gdb) n
+85          if (env->priv_ver >= PRIV_VERSION_1_10_0 &&
+(gdb) n
+86              get_field(env->mstatus, MSTATUS_TSR)) {
+(gdb) n
+85          if (env->priv_ver >= PRIV_VERSION_1_10_0 &&
+(gdb) n
+90          target_ulong mstatus = env->mstatus;
+(gdb) n
+91          target_ulong prev_priv = get_field(mstatus, MSTATUS_SPP);
+(gdb) n
+92          mstatus = set_field(mstatus,
+(gdb) n
+96          mstatus = set_field(mstatus, MSTATUS_SPIE, 0);
+(gdb) n
+97          mstatus = set_field(mstatus, MSTATUS_SPP, PRV_U);
+(gdb) n
+98          riscv_cpu_set_mode(env, prev_priv);
+(gdb) n
+99          env->mstatus = mstatus;
+(gdb) n
+101         return retpc;
+(gdb) p/x env->sepc
+$4 = 0x8000be
+(gdb) p/x env->priv
+$5 = 0x0
+(gdb) c
+Continuing.
+
+Thread 3 "qemu-system-ris" hit Breakpoint 2, helper_sret (env=0x593017bf82a0, cpu_pc_deb=18446744072637910586) at /home/lucky/qemu-4.1.1/target/riscv/op_helper.c:76
+76          if (!(env->priv >= PRV_S)) {
+(gdb) delete
+Delete all breakpoints? (y or n) y
+(gdb) c
+Continuing.

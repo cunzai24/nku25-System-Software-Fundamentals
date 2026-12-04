@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-04",
+  "source_file_count": 97,
+  "manifest_matches_submission": true,
+  "submission_matches_live_wsl": true,
+  "submission_matches_stage3_handoff": true,
+  "verification_method": "SHA256 for every file in report/source_checksums.sha256",
+  "grade_evidence": "logs/grade.log: Total Score: 130/130 (existing verified run; not rerun in this report update)",
+  "teammate_hash_match_scope": [
+    "kern/trap/trapentry.S",
+    "kern/syscall/syscall.c"
+  ],
+  "code_modified_in_report_update": false
+}

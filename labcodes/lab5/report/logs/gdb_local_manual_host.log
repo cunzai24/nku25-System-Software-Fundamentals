@@ -1,0 +1,42 @@
+Breakpoint 1 at 0x37be60: file /home/houyue/os-tools/qemu-4.1.1/target/riscv/cpu_helper.c, line 504.
+Breakpoint 2 at 0x37b0d0: file /home/houyue/os-tools/qemu-4.1.1/target/riscv/op_helper.c, line 75.
+
+This GDB supports auto-downloading debuginfo from the following URLs:
+  <https://debuginfod.ubuntu.com>
+Debuginfod has been disabled.
+To make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+[New Thread 0x7ffff79656c0 (LWP 1049)]
+[New Thread 0x7ffff50e36c0 (LWP 1050)]
+[Switching to Thread 0x7ffff50e36c0 (LWP 1050)]
+HOST_ECALL_EXCEPTION
+$1 = 0x8000b8
+$2 = 0
+$3 = 8
+#0  riscv_cpu_do_interrupt (cs=0x5555562ef4b0) at /home/houyue/os-tools/qemu-4.1.1/target/riscv/cpu_helper.c:504
+#1  0x000055555586fc57 in cpu_handle_exception (ret=<synthetic pointer>, cpu=<optimized out>) at /home/houyue/os-tools/qemu-4.1.1/accel/tcg/cpu-exec.c:506
+#2  cpu_exec (cpu=cpu@entry=0x5555562ef4b0) at /home/houyue/os-tools/qemu-4.1.1/accel/tcg/cpu-exec.c:712
+#3  0x0000555555836c1d in tcg_cpu_exec (cpu=0x5555562ef4b0) at /home/houyue/os-tools/qemu-4.1.1/cpus.c:1435
+HOST_SRET_HELPER
+$4 = 0x8000bc
+$5 = 1
+$6 = 0x8000000000046020
+#0  helper_sret (env=0x5555562f7ec0, cpu_pc_deb=18446744072637910506) at /home/houyue/os-tools/qemu-4.1.1/target/riscv/op_helper.c:75
+#1  0x00007ffff50e4122 in code_gen_buffer ()
+#2  0x000055555586f476 in cpu_tb_exec (cpu=cpu@entry=0x5555562ef4b0, itb=itb@entry=0x7ffff50e4040 <code_gen_buffer+19>) at /home/houyue/os-tools/qemu-4.1.1/accel/tcg/cpu-exec.c:173
+#3  0x000055555586fdcd in cpu_loop_exec_tb (tb_exit=<synthetic pointer>, last_tb=<synthetic pointer>, tb=0x7ffff50e4040 <code_gen_buffer+19>, cpu=0x5555562ef4b0) at /home/houyue/os-tools/qemu-4.1.1/accel/tcg/cpu-exec.c:621
+#4  cpu_exec (cpu=cpu@entry=0x5555562ef4b0) at /home/houyue/os-tools/qemu-4.1.1/accel/tcg/cpu-exec.c:732
+HOST_SRET_HELPER
+$7 = 0x8000bc
+$8 = 1
+$9 = 0x8000000000046020
+#0  helper_sret (env=0x5555562f7ec0, cpu_pc_deb=18446744072637910506) at /home/houyue/os-tools/qemu-4.1.1/target/riscv/op_helper.c:75
+#1  0x00007ffff50f45cf in code_gen_buffer ()
+#2  0x000055555586f476 in cpu_tb_exec (cpu=cpu@entry=0x5555562ef4b0, itb=itb@entry=0x7ffff50f3e00 <code_gen_buffer+64979>) at /home/houyue/os-tools/qemu-4.1.1/accel/tcg/cpu-exec.c:173
+#3  0x000055555586fdcd in cpu_loop_exec_tb (tb_exit=<synthetic pointer>, last_tb=<synthetic pointer>, tb=0x7ffff50f3e00 <code_gen_buffer+64979>, cpu=0x5555562ef4b0) at /home/houyue/os-tools/qemu-4.1.1/accel/tcg/cpu-exec.c:621
+#4  cpu_exec (cpu=cpu@entry=0x5555562ef4b0) at /home/houyue/os-tools/qemu-4.1.1/accel/tcg/cpu-exec.c:732
+[Thread 0x7ffff50e36c0 (LWP 1050) exited]
+[Thread 0x7ffff79656c0 (LWP 1049) exited]
+[Inferior 1 (process 1046) exited normally]
+The program is not being run.
